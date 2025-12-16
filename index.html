@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>大家日語 L6-L12 完整版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        macaron: {
+                            pink: '#FFD1DC',
+                            blue: '#AEC6CF',
+                            green: '#B0E5D3',
+                            yellow: '#FDFD96',
+                            purple: '#D0D0F0',
+                            gray: '#F7F7F7',
+                            text: '#666666'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Meiryo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #FDFDFD; color: #555; -webkit-tap-highlight-color: transparent; }
+        .card-container { perspective: 1000px; cursor: pointer; }
+        .card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+        .card-container.flipped .card-inner { transform: rotateY(180deg); }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01); }
+        .card-front { background: white; border: 2px solid #F0F0F0; }
+        .card-back { background: #F0F8FF; border: 2px solid #AEC6CF; transform: rotateY(180deg); }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Scrollbar hide */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="h-[100dvh] flex flex-col overflow-hidden text-gray-600 bg-gray-50">
+
+    <header class="bg-white/80 backdrop-blur-md z-20 px-6 py-4 flex justify-between items-center shadow-sm sticky top-0">
+        <h1 class="text-lg font-bold text-gray-700 tracking-wider">大家日語 <span class="text-xs text-macaron-blue bg-blue-50 px-2 py-1 rounded-full">L6-L12</span></h1>
+        <select id="lessonFilter" class="bg-gray-100 text-gray-600 text-sm rounded-full px-4 py-2 outline-none border-none font-medium">
+            <option value="all">📚 全範圍 (L6-12)</option>
+            <option value="L6">第 6 課 (食/行)</option>
+            <option value="L7">第 7 課 (授受)</option>
+            <option value="L8">第 8 課 (形容詞)</option>
+            <option value="L9">第 9 課 (喜好)</option>
+            <option value="L10">第 10 課 (存在)</option>
+            <option value="L11">第 11 課 (數量)</option>
+            <option value="L12">第 12 課 (比較)</option>
+        </select>
+    </header>
+
+    <main class="flex-1 overflow-y-hidden relative w-full max-w-lg mx-auto">
+        
+        <div id="view-flashcard" class="h-full flex flex-col p-6 fade-in">
+            <div class="flex-1 flex flex-col justify-center perspective-1000">
+                <div class="card-container w-full aspect-[4/5] max-h-[450px] mx-auto relative group" onclick="this.classList.toggle('flipped')">
+                    <div class="card-inner">
+                        <div class="card-face card-front">
+                            <span id="fc-lesson" class="absolute top-6 right-6 text-xs font-bold text-gray-400 bg-gray-100 px-3 py-1 rounded-full">L6</span>
+                            <div class="flex-1 flex flex-col justify-center items-center w-full px-4">
+                                <h2 id="fc-jp" class="text-4xl font-bold mb-3 text-gray-800 break-words text-center leading-snug">食べます</h2>
+                                <p id="fc-kana" class="text-xl text-macaron-blue font-medium mt-1">たべます</p>
+                            </div>
+                            <p class="text-xs text-gray-300 mb-6 group-hover:text-macaron-blue transition-colors">點擊翻面</p>
+                        </div>
+                        <div class="card-face card-back">
+                            <span id="fc-status" class="absolute top-6 right-6 text-xs font-bold px-3 py-1 rounded-full bg-white/50 text-gray-500">未測驗</span>
+                            <h2 id="fc-cn" class="text-3xl font-bold text-slate-700 px-4 text-center leading-snug">吃</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center justify-between gap-4 mt-6 mb-2">
+                <button onclick="prevCard()" class="flex-1 py-4 rounded-2xl bg-white border border-gray-100 shadow-sm text-gray-500 font-bold active:scale-95 transition-transform">
+                    <span class="text-lg">←</span>
+                </button>
+                <span id="fc-progress" class="text-sm font-mono text-gray-400">1 / 250</span>
+                <button onclick="nextCard()" class="flex-1 py-4 rounded-2xl bg-macaron-blue text-white shadow-md shadow-blue-100 font-bold active:scale-95 transition-transform">
+                    <span class="text-lg">→</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="view-quiz" class="hidden h-full flex flex-col p-6 fade-in overflow-y-auto no-scrollbar">
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-50 mb-6 text-center shrink-0">
+                <div class="flex justify-between items-center mb-4 opacity-50">
+                    <span class="text-xs font-bold tracking-widest">QUIZ</span>
+                    <span id="quiz-streak" class="text-xs font-mono">🔥 0</span>
+                </div>
+                <h2 id="quiz-jp" class="text-3xl font-bold text-gray-800 mb-2">飲みます</h2>
+                <p id="quiz-kana" class="text-lg text-macaron-blue">のみます</p>
+            </div>
+
+            <div id="quiz-options" class="grid grid-cols-1 gap-3 pb-20">
+                </div>
+        </div>
+
+        <div id="view-stats" class="hidden h-full flex flex-col p-6 fade-in overflow-hidden">
+            <div class="grid grid-cols-3 gap-3 mb-6 shrink-0">
+                <div class="bg-macaron-green/30 p-4 rounded-2xl text-center">
+                    <div class="text-2xl font-bold text-teal-700" id="stat-master">0</div>
+                    <div class="text-[10px] font-bold text-teal-600/70 tracking-wide mt-1">精熟</div>
+                </div>
+                <div class="bg-macaron-yellow/40 p-4 rounded-2xl text-center">
+                    <div class="text-2xl font-bold text-yellow-700" id="stat-avg">0</div>
+                    <div class="text-[10px] font-bold text-yellow-600/70 tracking-wide mt-1">普通</div>
+                </div>
+                <div class="bg-macaron-pink/40 p-4 rounded-2xl text-center">
+                    <div class="text-2xl font-bold text-rose-700" id="stat-weak">0</div>
+                    <div class="text-[10px] font-bold text-rose-600/70 tracking-wide mt-1">待加強</div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-3 px-2 shrink-0">
+                <h3 class="font-bold text-gray-600 text-sm">單字列表</h3>
+                <button onclick="resetData()" class="text-xs text-rose-400 font-medium px-2 py-1 rounded hover:bg-rose-50 transition">重置紀錄</button>
+            </div>
+
+            <div id="stats-list" class="flex-1 overflow-y-auto no-scrollbar bg-white rounded-3xl p-2 shadow-sm border border-gray-50 space-y-1">
+                </div>
+        </div>
+
+    </main>
+
+    <nav class="bg-white border-t border-gray-100 pb-safe z-30">
+        <div class="flex justify-around items-center h-16 max-w-lg mx-auto">
+            <button onclick="switchView('flashcard')" class="nav-btn active group w-1/3 flex flex-col items-center justify-center h-full">
+                <div class="w-12 h-8 rounded-full flex items-center justify-center transition-colors group-[.active]:bg-macaron-blue/20">
+                    <span class="text-xl group-[.active]:grayscale-0 grayscale opacity-50 group-[.active]:opacity-100 transition-all">🎴</span>
+                </div>
+                <span class="text-[10px] font-bold text-gray-400 mt-1 group-[.active]:text-macaron-blue">背單字</span>
+            </button>
+            <button onclick="switchView('quiz')" class="nav-btn group w-1/3 flex flex-col items-center justify-center h-full">
+                <div class="w-12 h-8 rounded-full flex items-center justify-center transition-colors group-[.active]:bg-macaron-blue/20">
+                    <span class="text-xl group-[.active]:grayscale-0 grayscale opacity-50 group-[.active]:opacity-100 transition-all">⚡</span>
+                </div>
+                <span class="text-[10px] font-bold text-gray-400 mt-1 group-[.active]:text-macaron-blue">測驗</span>
+            </button>
+            <button onclick="switchView('stats')" class="nav-btn group w-1/3 flex flex-col items-center justify-center h-full">
+                <div class="w-12 h-8 rounded-full flex items-center justify-center transition-colors group-[.active]:bg-macaron-blue/20">
+                    <span class="text-xl group-[.active]:grayscale-0 grayscale opacity-50 group-[.active]:opacity-100 transition-all">📊</span>
+                </div>
+                <span class="text-[10px] font-bold text-gray-400 mt-1 group-[.active]:text-macaron-blue">紀錄</span>
+            </button>
+        </div>
+    </nav>
+
+    <div id="feedback-toast" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-0 transition-opacity duration-300 z-50">
+        <div class="bg-gray-800/90 text-white px-6 py-4 rounded-2xl shadow-2xl backdrop-blur-sm text-center">
+            <div id="feedback-icon" class="text-4xl mb-2">🎉</div>
+            <div id="feedback-text" class="font-bold text-lg">正解！</div>
+        </div>
+    </div>
+
+    <script>
+        // --- 完整單字庫 (L6 - L12) ---
+        // 來源：用戶上傳的 PDF 檔案內容解析
+        const fullVocabulary = [
+            // L6
+            { id: "6-1", jp: "食べます", kana: "たべます", cn: "吃", lesson: "L6" },
+            { id: "6-2", jp: "飲みます", kana: "のみます", cn: "喝", lesson: "L6" },
+            { id: "6-3", jp: "吸います", kana: "すいます", cn: "吸(菸)", lesson: "L6" },
+            { id: "6-4", jp: "見ます", kana: "みます", cn: "看", lesson: "L6" },
+            { id: "6-5", jp: "聞きます", kana: "ききます", cn: "聽", lesson: "L6" },
+            { id: "6-6", jp: "読みます", kana: "よみます", cn: "閱讀", lesson: "L6" },
+            { id: "6-7", jp: "書きます", kana: "かきます", cn: "寫、畫", lesson: "L6" },
+            { id: "6-8", jp: "買います", kana: "かいます", cn: "買", lesson: "L6" },
+            { id: "6-9", jp: "撮ります", kana: "とります", cn: "拍照", lesson: "L6" },
+            { id: "6-10", jp: "します", kana: "", cn: "做、幹", lesson: "L6" },
+            { id: "6-11", jp: "会います", kana: "あいます", cn: "見面(與朋友)", lesson: "L6" },
+            { id: "6-12", jp: "ご飯", kana: "ごはん", cn: "飯、餐", lesson: "L6" },
+            { id: "6-13", jp: "朝ごはん", kana: "あさごはん", cn: "早餐", lesson: "L6" },
+            { id: "6-14", jp: "昼ごはん", kana: "ひるごはん", cn: "午餐", lesson: "L6" },
+            { id: "6-15", jp: "晩ごはん", kana: "ばんごはん", cn: "晚餐", lesson: "L6" },
+            { id: "6-16", jp: "パン", kana: "", cn: "麵包", lesson: "L6" },
+            { id: "6-17", jp: "卵", kana: "たまご", cn: "雞蛋", lesson: "L6" },
+            { id: "6-18", jp: "肉", kana: "にく", cn: "肉", lesson: "L6" },
+            { id: "6-19", jp: "魚", kana: "さかな", cn: "魚", lesson: "L6" },
+            { id: "6-20", jp: "野菜", kana: "やさい", cn: "蔬菜", lesson: "L6" },
+            { id: "6-21", jp: "果物", kana: "くだもの", cn: "水果", lesson: "L6" },
+            { id: "6-22", jp: "水", kana: "みず", cn: "水", lesson: "L6" },
+            { id: "6-23", jp: "お茶", kana: "おちゃ", cn: "茶", lesson: "L6" },
+            { id: "6-24", jp: "紅茶", kana: "こうちゃ", cn: "紅茶", lesson: "L6" },
+            { id: "6-25", jp: "牛乳", kana: "ぎゅうにゅう", cn: "牛奶", lesson: "L6" },
+            { id: "6-26", jp: "ジュース", kana: "", cn: "果汁", lesson: "L6" },
+            { id: "6-27", jp: "ビール", kana: "", cn: "啤酒", lesson: "L6" },
+            { id: "6-28", jp: "お酒", kana: "おさけ", cn: "酒、日本酒", lesson: "L6" },
+            { id: "6-29", jp: "たばこ", kana: "", cn: "香菸", lesson: "L6" },
+            { id: "6-30", jp: "手紙", kana: "てがみ", cn: "信", lesson: "L6" },
+            { id: "6-31", jp: "レポート", kana: "", cn: "報告", lesson: "L6" },
+            { id: "6-32", jp: "写真", kana: "しゃしん", cn: "照片", lesson: "L6" },
+            { id: "6-33", jp: "ビデオ", kana: "", cn: "影片", lesson: "L6" },
+            { id: "6-34", jp: "店", kana: "みせ", cn: "店", lesson: "L6" },
+            { id: "6-35", jp: "庭", kana: "にわ", cn: "庭院", lesson: "L6" },
+            { id: "6-36", jp: "宿題", kana: "しゅくだい", cn: "作業", lesson: "L6" },
+            { id: "6-37", jp: "テニス", kana: "", cn: "網球", lesson: "L6" },
+            { id: "6-38", jp: "サッカー", kana: "", cn: "足球", lesson: "L6" },
+            { id: "6-39", jp: "お花見", kana: "おはなみ", cn: "賞花", lesson: "L6" },
+            { id: "6-40", jp: "何", kana: "なに", cn: "什麼", lesson: "L6" },
+            { id: "6-41", jp: "いっしょに", kana: "", cn: "一起", lesson: "L6" },
+            { id: "6-42", jp: "ちょっと", kana: "", cn: "稍微", lesson: "L6" },
+            { id: "6-43", jp: "いつも", kana: "", cn: "總是", lesson: "L6" },
+            { id: "6-44", jp: "時々", kana: "ときどき", cn: "有時", lesson: "L6" },
+            { id: "6-45", jp: "それから", kana: "", cn: "然後", lesson: "L6" },
+
+            // L7
+            { id: "7-1", jp: "切ります", kana: "きります", cn: "切、剪", lesson: "L7" },
+            { id: "7-2", jp: "送ります", kana: "おくります", cn: "寄(東西)", lesson: "L7" },
+            { id: "7-3", jp: "あげます", kana: "", cn: "給", lesson: "L7" },
+            { id: "7-4", jp: "もらいます", kana: "", cn: "拿到", lesson: "L7" },
+            { id: "7-5", jp: "貸します", kana: "かします", cn: "借出", lesson: "L7" },
+            { id: "7-6", jp: "借ります", kana: "かります", cn: "借入", lesson: "L7" },
+            { id: "7-7", jp: "教えます", kana: "おしえます", cn: "教", lesson: "L7" },
+            { id: "7-8", jp: "習います", kana: "ならいます", cn: "學習", lesson: "L7" },
+            { id: "7-9", jp: "かけます", kana: "電話を〜", cn: "打(電話)", lesson: "L7" },
+            { id: "7-10", jp: "手", kana: "て", cn: "手", lesson: "L7" },
+            { id: "7-11", jp: "はし", kana: "", cn: "筷子", lesson: "L7" },
+            { id: "7-12", jp: "スプーン", kana: "", cn: "湯匙", lesson: "L7" },
+            { id: "7-13", jp: "ナイフ", kana: "", cn: "刀子", lesson: "L7" },
+            { id: "7-14", jp: "フォーク", kana: "", cn: "叉子", lesson: "L7" },
+            { id: "7-15", jp: "はさみ", kana: "", cn: "剪刀", lesson: "L7" },
+            { id: "7-16", jp: "パソコン", kana: "", cn: "電腦", lesson: "L7" },
+            { id: "7-17", jp: "ケータイ", kana: "", cn: "手機", lesson: "L7" },
+            { id: "7-18", jp: "メール", kana: "", cn: "電子郵件", lesson: "L7" },
+            { id: "7-19", jp: "年賀状", kana: "ねんがじょう", cn: "賀年卡", lesson: "L7" },
+            { id: "7-20", jp: "パンチ", kana: "", cn: "打孔機", lesson: "L7" },
+            { id: "7-21", jp: "ホッチキス", kana: "", cn: "釘書機", lesson: "L7" },
+            { id: "7-22", jp: "セロテープ", kana: "", cn: "透明膠帶", lesson: "L7" },
+            { id: "7-23", jp: "消しゴム", kana: "けしゴム", cn: "橡皮擦", lesson: "L7" },
+            { id: "7-24", jp: "紙", kana: "かみ", cn: "紙", lesson: "L7" },
+            { id: "7-25", jp: "花", kana: "はな", cn: "花", lesson: "L7" },
+            { id: "7-26", jp: "シャツ", kana: "", cn: "襯衫", lesson: "L7" },
+            { id: "7-27", jp: "プレゼント", kana: "", cn: "禮物", lesson: "L7" },
+            { id: "7-28", jp: "荷物", kana: "にもつ", cn: "行李", lesson: "L7" },
+            { id: "7-29", jp: "お金", kana: "おかね", cn: "錢", lesson: "L7" },
+            { id: "7-30", jp: "切符", kana: "きっぷ", cn: "車票", lesson: "L7" },
+            { id: "7-31", jp: "クリスマス", kana: "", cn: "聖誕節", lesson: "L7" },
+            { id: "7-32", jp: "父", kana: "ちち", cn: "家父", lesson: "L7" },
+            { id: "7-33", jp: "母", kana: "はは", cn: "家母", lesson: "L7" },
+            { id: "7-34", jp: "お父さん", kana: "おとうさん", cn: "父親", lesson: "L7" },
+            { id: "7-35", jp: "お母さん", kana: "おかあさん", cn: "母親", lesson: "L7" },
+            { id: "7-36", jp: "もう", kana: "", cn: "已經", lesson: "L7" },
+            { id: "7-37", jp: "まだ", kana: "", cn: "尚未", lesson: "L7" },
+
+            // L8
+            { id: "8-1", jp: "ハンサム", kana: "な", cn: "英俊", lesson: "L8" },
+            { id: "8-2", jp: "きれい", kana: "な", cn: "漂亮、乾淨", lesson: "L8" },
+            { id: "8-3", jp: "静か", kana: "しずか", cn: "安靜", lesson: "L8" },
+            { id: "8-4", jp: "賑やか", kana: "にぎやか", cn: "熱鬧", lesson: "L8" },
+            { id: "8-5", jp: "有名", kana: "ゆうめい", cn: "有名", lesson: "L8" },
+            { id: "8-6", jp: "親切", kana: "しんせつ", cn: "親切", lesson: "L8" },
+            { id: "8-7", jp: "元気", kana: "げんき", cn: "健康、有精神", lesson: "L8" },
+            { id: "8-8", jp: "暇", kana: "ひま", cn: "有空", lesson: "L8" },
+            { id: "8-9", jp: "便利", kana: "べんり", cn: "方便", lesson: "L8" },
+            { id: "8-10", jp: "すてき", kana: "な", cn: "極好", lesson: "L8" },
+            { id: "8-11", jp: "大きい", kana: "おおきい", cn: "大", lesson: "L8" },
+            { id: "8-12", jp: "小さい", kana: "ちいさい", cn: "小", lesson: "L8" },
+            { id: "8-13", jp: "新しい", kana: "あたらしい", cn: "新", lesson: "L8" },
+            { id: "8-14", jp: "古い", kana: "ふるい", cn: "舊", lesson: "L8" },
+            { id: "8-15", jp: "いい", kana: "よい", cn: "好", lesson: "L8" },
+            { id: "8-16", jp: "悪い", kana: "わるい", cn: "壞", lesson: "L8" },
+            { id: "8-17", jp: "暑い", kana: "あつい", cn: "熱", lesson: "L8" },
+            { id: "8-18", jp: "寒い", kana: "さむい", cn: "冷", lesson: "L8" },
+            { id: "8-19", jp: "冷たい", kana: "つめたい", cn: "冰涼(物)", lesson: "L8" },
+            { id: "8-20", jp: "難しい", kana: "むずかしい", cn: "難", lesson: "L8" },
+            { id: "8-21", jp: "易しい", kana: "やさしい", cn: "簡單", lesson: "L8" },
+            { id: "8-22", jp: "高い", kana: "たかい", cn: "高、貴", lesson: "L8" },
+            { id: "8-23", jp: "安い", kana: "やすい", cn: "便宜", lesson: "L8" },
+            { id: "8-24", jp: "低い", kana: "ひくい", cn: "低", lesson: "L8" },
+            { id: "8-25", jp: "おもしろい", kana: "", cn: "有趣", lesson: "L8" },
+            { id: "8-26", jp: "おいしい", kana: "", cn: "好吃", lesson: "L8" },
+            { id: "8-27", jp: "忙しい", kana: "いそがしい", cn: "忙", lesson: "L8" },
+            { id: "8-28", jp: "楽しい", kana: "たのしい", cn: "快樂", lesson: "L8" },
+            { id: "8-29", jp: "白い", kana: "しろい", cn: "白", lesson: "L8" },
+            { id: "8-30", jp: "黒い", kana: "くろい", cn: "黑", lesson: "L8" },
+            { id: "8-31", jp: "赤い", kana: "あかい", cn: "紅", lesson: "L8" },
+            { id: "8-32", jp: "青い", kana: "あおい", cn: "藍", lesson: "L8" },
+            { id: "8-33", jp: "桜", kana: "さくら", cn: "櫻花", lesson: "L8" },
+            { id: "8-34", jp: "山", kana: "やま", cn: "山", lesson: "L8" },
+            { id: "8-35", jp: "町", kana: "まち", cn: "市鎮", lesson: "L8" },
+            { id: "8-36", jp: "食べ物", kana: "たべもの", cn: "食物", lesson: "L8" },
+            { id: "8-37", jp: "所", kana: "ところ", cn: "地方", lesson: "L8" },
+            { id: "8-38", jp: "寮", kana: "りょう", cn: "宿舍", lesson: "L8" },
+            { id: "8-39", jp: "レストラン", kana: "", cn: "餐廳", lesson: "L8" },
+            { id: "8-40", jp: "生活", kana: "せいかつ", cn: "生活", lesson: "L8" },
+            { id: "8-41", jp: "仕事", kana: "しごと", cn: "工作", lesson: "L8" },
+            { id: "8-42", jp: "どう", kana: "", cn: "怎麼樣", lesson: "L8" },
+            { id: "8-43", jp: "どんな", kana: "", cn: "什麼樣的", lesson: "L8" },
+            { id: "8-44", jp: "とても", kana: "", cn: "非常", lesson: "L8" },
+            { id: "8-45", jp: "あまり", kana: "", cn: "不太", lesson: "L8" },
+
+            // L9
+            { id: "9-1", jp: "わかります", kana: "", cn: "懂", lesson: "L9" },
+            { id: "9-2", jp: "あります", kana: "", cn: "有(物)", lesson: "L9" },
+            { id: "9-3", jp: "好き", kana: "すき", cn: "喜歡", lesson: "L9" },
+            { id: "9-4", jp: "嫌い", kana: "きらい", cn: "討厭", lesson: "L9" },
+            { id: "9-5", jp: "上手", kana: "じょうず", cn: "擅長", lesson: "L9" },
+            { id: "9-6", jp: "下手", kana: "へた", cn: "笨拙", lesson: "L9" },
+            { id: "9-7", jp: "飲み物", kana: "のみもの", cn: "飲料", lesson: "L9" },
+            { id: "9-8", jp: "料理", kana: "りょうり", cn: "料理", lesson: "L9" },
+            { id: "9-9", jp: "スポーツ", kana: "", cn: "運動", lesson: "L9" },
+            { id: "9-10", jp: "野球", kana: "やきゅう", cn: "棒球", lesson: "L9" },
+            { id: "9-11", jp: "ダンス", kana: "", cn: "跳舞", lesson: "L9" },
+            { id: "9-12", jp: "旅行", kana: "りょこう", cn: "旅行", lesson: "L9" },
+            { id: "9-13", jp: "音楽", kana: "おんがく", cn: "音樂", lesson: "L9" },
+            { id: "9-14", jp: "歌", kana: "うた", cn: "歌", lesson: "L9" },
+            { id: "9-15", jp: "クラシック", kana: "", cn: "古典音樂", lesson: "L9" },
+            { id: "9-16", jp: "ジャズ", kana: "", cn: "爵士樂", lesson: "L9" },
+            { id: "9-17", jp: "コンサート", kana: "", cn: "音樂會", lesson: "L9" },
+            { id: "9-18", jp: "カラオケ", kana: "", cn: "卡拉OK", lesson: "L9" },
+            { id: "9-19", jp: "歌舞伎", kana: "かぶき", cn: "歌舞伎", lesson: "L9" },
+            { id: "9-20", jp: "絵", kana: "え", cn: "畫", lesson: "L9" },
+            { id: "9-21", jp: "字", kana: "じ", cn: "字", lesson: "L9" },
+            { id: "9-22", jp: "漢字", kana: "かんじ", cn: "漢字", lesson: "L9" },
+            { id: "9-23", jp: "ひらがな", kana: "", cn: "平假名", lesson: "L9" },
+            { id: "9-24", jp: "かたかな", kana: "", cn: "片假名", lesson: "L9" },
+            { id: "9-25", jp: "ローマ字", kana: "ローマじ", cn: "羅馬字", lesson: "L9" },
+            { id: "9-26", jp: "細かいお金", kana: "こまかいおかね", cn: "零錢", lesson: "L9" },
+            { id: "9-27", jp: "チケット", kana: "", cn: "票", lesson: "L9" },
+            { id: "9-28", jp: "時間", kana: "じかん", cn: "時間", lesson: "L9" },
+            { id: "9-29", jp: "用事", kana: "ようじ", cn: "事情", lesson: "L9" },
+            { id: "9-30", jp: "約束", kana: "やくそく", cn: "約定", lesson: "L9" },
+            { id: "9-31", jp: "アルバイト", kana: "", cn: "打工", lesson: "L9" },
+            { id: "9-32", jp: "ご主人", kana: "ごしゅじん", cn: "丈夫", lesson: "L9" },
+            { id: "9-33", jp: "夫", kana: "おっと", cn: "丈夫", lesson: "L9" },
+            { id: "9-34", jp: "奥さん", kana: "おくさん", cn: "太太", lesson: "L9" },
+            { id: "9-35", jp: "妻", kana: "つま", cn: "妻子", lesson: "L9" },
+            { id: "9-36", jp: "子ども", kana: "こども", cn: "小孩", lesson: "L9" },
+            { id: "9-37", jp: "よく", kana: "", cn: "很", lesson: "L9" },
+            { id: "9-38", jp: "だいたい", kana: "", cn: "大致", lesson: "L9" },
+            { id: "9-39", jp: "たくさん", kana: "", cn: "很多", lesson: "L9" },
+            { id: "9-40", jp: "少し", kana: "すこし", cn: "一點", lesson: "L9" },
+            { id: "9-41", jp: "全然", kana: "ぜんぜん", cn: "完全", lesson: "L9" },
+            { id: "9-42", jp: "早く", kana: "はやく", cn: "早", lesson: "L9" },
+            { id: "9-43", jp: "から", kana: "", cn: "因為", lesson: "L9" },
+            { id: "9-44", jp: "どうして", kana: "", cn: "為什麼", lesson: "L9" },
+
+            // L10
+            { id: "10-1", jp: "います", kana: "人", cn: "有(人)", lesson: "L10" },
+            { id: "10-2", jp: "あります", kana: "物", cn: "有(物)", lesson: "L10" },
+            { id: "10-3", jp: "いろいろ", kana: "な", cn: "各式各樣", lesson: "L10" },
+            { id: "10-4", jp: "男の人", kana: "おとこのひと", cn: "男人", lesson: "L10" },
+            { id: "10-5", jp: "女の人", kana: "おんなのひと", cn: "女人", lesson: "L10" },
+            { id: "10-6", jp: "男の子", kana: "おとこのこ", cn: "男孩", lesson: "L10" },
+            { id: "10-7", jp: "女の子", kana: "おんなのこ", cn: "女孩", lesson: "L10" },
+            { id: "10-8", jp: "犬", kana: "いぬ", cn: "狗", lesson: "L10" },
+            { id: "10-9", jp: "猫", kana: "ねこ", cn: "貓", lesson: "L10" },
+            { id: "10-10", jp: "パンダ", kana: "", cn: "熊貓", lesson: "L10" },
+            { id: "10-11", jp: "象", kana: "ぞう", cn: "象", lesson: "L10" },
+            { id: "10-12", jp: "木", kana: "き", cn: "樹", lesson: "L10" },
+            { id: "10-13", jp: "物", kana: "もの", cn: "東西", lesson: "L10" },
+            { id: "10-14", jp: "電池", kana: "でんち", cn: "電池", lesson: "L10" },
+            { id: "10-15", jp: "箱", kana: "はこ", cn: "箱子", lesson: "L10" },
+            { id: "10-16", jp: "スイッチ", kana: "", cn: "開關", lesson: "L10" },
+            { id: "10-17", jp: "冷蔵庫", kana: "れいぞうこ", cn: "冰箱", lesson: "L10" },
+            { id: "10-18", jp: "テーブル", kana: "", cn: "餐桌", lesson: "L10" },
+            { id: "10-19", jp: "ベッド", kana: "", cn: "床", lesson: "L10" },
+            { id: "10-20", jp: "棚", kana: "たな", cn: "架子", lesson: "L10" },
+            { id: "10-21", jp: "ドア", kana: "", cn: "門", lesson: "L10" },
+            { id: "10-22", jp: "窓", kana: "まど", cn: "窗戶", lesson: "L10" },
+            { id: "10-23", jp: "ポスト", kana: "", cn: "郵筒", lesson: "L10" },
+            { id: "10-24", jp: "ビル", kana: "", cn: "大廈", lesson: "L10" },
+            { id: "10-25", jp: "ATM", kana: "", cn: "ATM", lesson: "L10" },
+            { id: "10-26", jp: "コンビニ", kana: "", cn: "便利商店", lesson: "L10" },
+            { id: "10-27", jp: "公園", kana: "こうえん", cn: "公園", lesson: "L10" },
+            { id: "10-28", jp: "喫茶店", kana: "きっさてん", cn: "咖啡店", lesson: "L10" },
+            { id: "10-29", jp: "乗り場", kana: "のりば", cn: "乘車處", lesson: "L10" },
+            { id: "10-30", jp: "県", kana: "けん", cn: "縣", lesson: "L10" },
+            { id: "10-31", jp: "上", kana: "うえ", cn: "上", lesson: "L10" },
+            { id: "10-32", jp: "下", kana: "した", cn: "下", lesson: "L10" },
+            { id: "10-33", jp: "前", kana: "まえ", cn: "前", lesson: "L10" },
+            { id: "10-34", jp: "後ろ", kana: "うしろ", cn: "後", lesson: "L10" },
+            { id: "10-35", jp: "右", kana: "みぎ", cn: "右", lesson: "L10" },
+            { id: "10-36", jp: "左", kana: "ひだり", cn: "左", lesson: "L10" },
+            { id: "10-37", jp: "中", kana: "なか", cn: "裡", lesson: "L10" },
+            { id: "10-38", jp: "外", kana: "そと", cn: "外", lesson: "L10" },
+            { id: "10-39", jp: "隣", kana: "となり", cn: "隔壁", lesson: "L10" },
+            { id: "10-40", jp: "近く", kana: "ちかく", cn: "附近", lesson: "L10" },
+            { id: "10-41", jp: "間", kana: "あいだ", cn: "之間", lesson: "L10" },
+
+            // L11
+            { id: "11-1", jp: "います", kana: "子どもが", cn: "有小孩", lesson: "L11" },
+            { id: "11-2", jp: "かかります", kana: "", cn: "花費", lesson: "L11" },
+            { id: "11-3", jp: "休みます", kana: "やすみます", cn: "請假", lesson: "L11" },
+            { id: "11-4", jp: "ひとつ", kana: "1つ", cn: "一個", lesson: "L11" },
+            { id: "11-5", jp: "ふたつ", kana: "2つ", cn: "兩個", lesson: "L11" },
+            { id: "11-6", jp: "みっつ", kana: "3つ", cn: "三個", lesson: "L11" },
+            { id: "11-7", jp: "よっつ", kana: "4つ", cn: "四個", lesson: "L11" },
+            { id: "11-8", jp: "いつつ", kana: "5つ", cn: "五個", lesson: "L11" },
+            { id: "11-9", jp: "むっつ", kana: "6つ", cn: "六個", lesson: "L11" },
+            { id: "11-10", jp: "ななつ", kana: "7つ", cn: "七個", lesson: "L11" },
+            { id: "11-11", jp: "やっつ", kana: "8つ", cn: "八個", lesson: "L11" },
+            { id: "11-12", jp: "ここのつ", kana: "9つ", cn: "九個", lesson: "L11" },
+            { id: "11-13", jp: "とお", kana: "10", cn: "十個", lesson: "L11" },
+            { id: "11-14", jp: "いくつ", kana: "", cn: "幾個", lesson: "L11" },
+            { id: "11-15", jp: "ひとり", kana: "一人", cn: "一人", lesson: "L11" },
+            { id: "11-16", jp: "ふたり", kana: "二人", cn: "兩人", lesson: "L11" },
+            { id: "11-17", jp: "〜人", kana: "〜にん", cn: "〜人", lesson: "L11" },
+            { id: "11-18", jp: "〜台", kana: "〜だい", cn: "〜台", lesson: "L11" },
+            { id: "11-19", jp: "〜枚", kana: "〜まい", cn: "〜枚", lesson: "L11" },
+            { id: "11-20", jp: "〜回", kana: "〜かい", cn: "〜次", lesson: "L11" },
+            { id: "11-21", jp: "りんご", kana: "", cn: "蘋果", lesson: "L11" },
+            { id: "11-22", jp: "みかん", kana: "", cn: "橘子", lesson: "L11" },
+            { id: "11-23", jp: "サンドイッチ", kana: "", cn: "三明治", lesson: "L11" },
+            { id: "11-24", jp: "カレー", kana: "", cn: "咖哩", lesson: "L11" },
+            { id: "11-25", jp: "アイスクリーム", kana: "", cn: "冰淇淋", lesson: "L11" },
+            { id: "11-26", jp: "切手", kana: "きって", cn: "郵票", lesson: "L11" },
+            { id: "11-27", jp: "はがき", kana: "", cn: "明信片", lesson: "L11" },
+            { id: "11-28", jp: "封筒", kana: "ふうとう", cn: "信封", lesson: "L11" },
+            { id: "11-29", jp: "両親", kana: "りょうしん", cn: "父母", lesson: "L11" },
+            { id: "11-30", jp: "兄弟", kana: "きょうだい", cn: "兄弟姊妹", lesson: "L11" },
+            { id: "11-31", jp: "兄", kana: "あに", cn: "哥哥", lesson: "L11" },
+            { id: "11-32", jp: "お兄さん", kana: "おにいさん", cn: "哥哥(敬稱)", lesson: "L11" },
+            { id: "11-33", jp: "姉", kana: "あね", cn: "姊姊", lesson: "L11" },
+            { id: "11-34", jp: "お姉さん", kana: "おねえさん", cn: "姊姊(敬稱)", lesson: "L11" },
+            { id: "11-35", jp: "弟", kana: "おとうと", cn: "弟弟", lesson: "L11" },
+            { id: "11-36", jp: "弟さん", kana: "おとうとさん", cn: "弟弟(敬稱)", lesson: "L11" },
+            { id: "11-37", jp: "妹", kana: "いもうと", cn: "妹妹", lesson: "L11" },
+            { id: "11-38", jp: "妹さん", kana: "いもうとさん", cn: "妹妹(敬稱)", lesson: "L11" },
+            { id: "11-39", jp: "外国", kana: "がいこく", cn: "外國", lesson: "L11" },
+            { id: "11-40", jp: "留学生", kana: "りゅうがくせい", cn: "留學生", lesson: "L11" },
+            { id: "11-41", jp: "クラス", kana: "", cn: "班級", lesson: "L11" },
+            { id: "11-42", jp: "〜時間", kana: "〜じかん", cn: "〜小時", lesson: "L11" },
+            { id: "11-43", jp: "〜週間", kana: "〜しゅうかん", cn: "〜星期", lesson: "L11" },
+            { id: "11-44", jp: "〜か月", kana: "〜かげつ", cn: "〜個月", lesson: "L11" },
+            { id: "11-45", jp: "〜年", kana: "〜ねん", cn: "〜年", lesson: "L11" },
+            { id: "11-46", jp: "〜ぐらい", kana: "", cn: "大約", lesson: "L11" },
+            { id: "11-47", jp: "どのくらい", kana: "", cn: "多久", lesson: "L11" },
+            { id: "11-48", jp: "全部で", kana: "ぜんぶで", cn: "全部", lesson: "L11" },
+            { id: "11-49", jp: "みんな", kana: "", cn: "大家/全部", lesson: "L11" },
+            { id: "11-50", jp: "〜だけ", kana: "", cn: "只", lesson: "L11" },
+
+            // L12
+            { id: "12-1", jp: "簡単", kana: "かんたん", cn: "簡單", lesson: "L12" },
+            { id: "12-2", jp: "近い", kana: "ちかい", cn: "近", lesson: "L12" },
+            { id: "12-3", jp: "遠い", kana: "とおい", cn: "遠", lesson: "L12" },
+            { id: "12-4", jp: "速い", kana: "はやい", cn: "快/早", lesson: "L12" },
+            { id: "12-5", jp: "遅い", kana: "おそい", cn: "慢/晚", lesson: "L12" },
+            { id: "12-6", jp: "多い", kana: "おおい", cn: "多", lesson: "L12" },
+            { id: "12-7", jp: "少ない", kana: "すくない", cn: "少", lesson: "L12" },
+            { id: "12-8", jp: "暖かい", kana: "あたたかい", cn: "溫暖", lesson: "L12" },
+            { id: "12-9", jp: "涼しい", kana: "すずしい", cn: "涼爽", lesson: "L12" },
+            { id: "12-10", jp: "甘い", kana: "あまい", cn: "甜", lesson: "L12" },
+            { id: "12-11", jp: "辛い", kana: "からい", cn: "辣", lesson: "L12" },
+            { id: "12-12", jp: "重い", kana: "おもい", cn: "重", lesson: "L12" },
+            { id: "12-13", jp: "軽い", kana: "かるい", cn: "輕", lesson: "L12" },
+            { id: "12-14", jp: "いい", kana: "", cn: "好", lesson: "L12" },
+            { id: "12-15", jp: "季節", kana: "きせつ", cn: "季節", lesson: "L12" },
+            { id: "12-16", jp: "春", kana: "はる", cn: "春", lesson: "L12" },
+            { id: "12-17", jp: "夏", kana: "なつ", cn: "夏", lesson: "L12" },
+            { id: "12-18", jp: "秋", kana: "あき", cn: "秋", lesson: "L12" },
+            { id: "12-19", jp: "冬", kana: "ふゆ", cn: "冬", lesson: "L12" },
+            { id: "12-20", jp: "天気", kana: "てんき", cn: "天氣", lesson: "L12" },
+            { id: "12-21", jp: "雨", kana: "あめ", cn: "雨", lesson: "L12" },
+            { id: "12-22", jp: "雪", kana: "ゆき", cn: "雪", lesson: "L12" },
+            { id: "12-23", jp: "曇り", kana: "くもり", cn: "陰天", lesson: "L12" },
+            { id: "12-24", jp: "ホテル", kana: "", cn: "飯店", lesson: "L12" },
+            { id: "12-25", jp: "空港", kana: "くうこう", cn: "機場", lesson: "L12" },
+            { id: "12-26", jp: "海", kana: "うみ", cn: "海", lesson: "L12" },
+            { id: "12-27", jp: "世界", kana: "せかい", cn: "世界", lesson: "L12" },
+            { id: "12-28", jp: "パーティー", kana: "", cn: "派對", lesson: "L12" },
+            { id: "12-29", jp: "祭り", kana: "まつり", cn: "慶典", lesson: "L12" },
+            { id: "12-30", jp: "すき焼き", kana: "すきやき", cn: "壽喜燒", lesson: "L12" },
+            { id: "12-31", jp: "刺身", kana: "さしみ", cn: "生魚片", lesson: "L12" },
+            { id: "12-32", jp: "寿司", kana: "すし", cn: "壽司", lesson: "L12" },
+            { id: "12-33", jp: "てんぷら", kana: "", cn: "天婦羅", lesson: "L12" },
+            { id: "12-34", jp: "豚肉", kana: "ぶたにく", cn: "豬肉", lesson: "L12" },
+            { id: "12-35", jp: "鶏肉", kana: "とりにく", cn: "雞肉", lesson: "L12" },
+            { id: "12-36", jp: "牛肉", kana: "ぎゅうにく", cn: "牛肉", lesson: "L12" },
+            { id: "12-37", jp: "レモン", kana: "", cn: "檸檬", lesson: "L12" },
+            { id: "12-38", jp: "生け花", kana: "いけばな", cn: "插花", lesson: "L12" },
+            { id: "12-39", jp: "紅葉", kana: "もみじ", cn: "楓葉", lesson: "L12" },
+            { id: "12-40", jp: "どちら", kana: "", cn: "哪一個", lesson: "L12" },
+            { id: "12-41", jp: "どちらも", kana: "", cn: "兩個都", lesson: "L12" },
+            { id: "12-42", jp: "いちばん", kana: "", cn: "最", lesson: "L12" },
+            { id: "12-43", jp: "ずっと", kana: "", cn: "〜得多", lesson: "L12" },
+            { id: "12-44", jp: "初めて", kana: "はじめて", cn: "第一次", lesson: "L12" }
+        ];
+
+        // --- State Management ---
+        let wordList = [];
+        let filteredList = [];
+        let currentIndex = 0;
+        let quizWord = null;
+        let quizStreak = 0;
+
+        // --- Init ---
+        function init() {
+            // Load progress
+            const saved = localStorage.getItem('jlpt_l6_l12_v2');
+            if (saved) {
+                const progress = JSON.parse(saved);
+                wordList = fullVocabulary.map(w => {
+                    const p = progress[w.id];
+                    return { ...w, correct: p ? p.c : 0, attempts: p ? p.a : 0 };
+                });
+            } else {
+                wordList = fullVocabulary.map(w => ({ ...w, correct: 0, attempts: 0 }));
+            }
+            
+            // Events
+            document.getElementById('lessonFilter').addEventListener('change', applyFilter);
+            applyFilter();
+        }
+
+        function saveData() {
+            const progress = {};
+            wordList.forEach(w => {
+                if (w.attempts > 0) progress[w.id] = { c: w.correct, a: w.attempts };
+            });
+            localStorage.setItem('jlpt_l6_l12_v2', JSON.stringify(progress));
+            updateStatsUI();
+        }
+
+        function resetData() {
+            if(confirm("確定要重置所有學習紀錄嗎？")) {
+                localStorage.removeItem('jlpt_l6_l12_v2');
+                init();
+                alert("已重置");
+            }
+        }
+
+        function applyFilter() {
+            const val = document.getElementById('lessonFilter').value;
+            filteredList = val === 'all' ? wordList : wordList.filter(w => w.lesson === val);
+            currentIndex = 0;
+            updateFlashcard();
+            if(!document.getElementById('view-quiz').classList.contains('hidden')) generateQuiz();
+            updateStatsUI();
+        }
+
+        // --- Navigation ---
+        function switchView(view) {
+            document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.nav-btn[onclick="switchView('${view}')"]`).classList.add('active');
+
+            if(view === 'quiz') generateQuiz();
+            if(view === 'stats') updateStatsUI();
+        }
+
+        // --- Flashcard Logic ---
+        function updateFlashcard() {
+            if(filteredList.length === 0) return;
+            const w = filteredList[currentIndex];
+            const status = getStatus(w);
+            
+            document.getElementById('fc-lesson').textContent = w.lesson;
+            document.getElementById('fc-jp').textContent = w.jp;
+            document.getElementById('fc-kana').textContent = w.kana;
+            document.getElementById('fc-cn').textContent = w.cn;
+            document.getElementById('fc-status').textContent = status.label;
+            document.getElementById('fc-status').className = `absolute top-6 right-6 text-xs font-bold px-3 py-1 rounded-full ${status.bg} ${status.text}`;
+            document.getElementById('fc-progress').textContent = `${currentIndex + 1} / ${filteredList.length}`;
+            
+            document.querySelector('.card-container').classList.remove('flipped');
+        }
+
+        function nextCard() {
+            if(filteredList.length === 0) return;
+            currentIndex = (currentIndex + 1) % filteredList.length;
+            updateFlashcard();
+        }
+
+        function prevCard() {
+            if(filteredList.length === 0) return;
+            currentIndex = (currentIndex - 1 + filteredList.length) % filteredList.length;
+            updateFlashcard();
+        }
+
+        function getStatus(w) {
+            if (w.attempts === 0) return { label: '未測驗', bg: 'bg-gray-100', text: 'text-gray-400' };
+            const rate = w.correct / w.attempts;
+            if (rate >= 0.8 && w.attempts >= 3) return { label: '精熟', bg: 'bg-macaron-green', text: 'text-teal-700' };
+            if (rate >= 0.5) return { label: '普通', bg: 'bg-macaron-yellow', text: 'text-yellow-700' };
+            return { label: '待加強', bg: 'bg-macaron-pink', text: 'text-rose-700' };
+        }
+
+        // --- Quiz Logic ---
+        function generateQuiz() {
+            if(filteredList.length < 4) {
+                document.getElementById('quiz-jp').textContent = "單字不足";
+                document.getElementById('quiz-options').innerHTML = "<p class='text-center text-gray-400 mt-10'>請選擇更多課程範圍</p>";
+                return;
+            }
+
+            // Weighted random selection: prioritize weak words
+            let pool = [];
+            filteredList.forEach(w => {
+                const s = getStatus(w).label;
+                if(s === '待加強') pool.push(w, w, w, w);
+                else if(s === '未測驗') pool.push(w, w);
+                else pool.push(w);
+            });
+
+            quizWord = pool[Math.floor(Math.random() * pool.length)];
+            
+            document.getElementById('quiz-jp').textContent = quizWord.jp;
+            document.getElementById('quiz-kana').textContent = quizWord.kana;
+
+            // Options
+            let options = [quizWord];
+            while(options.length < 4) {
+                let r = filteredList[Math.floor(Math.random() * filteredList.length)];
+                if(!options.find(o => o.id === r.id)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            const container = document.getElementById('quiz-options');
+            container.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-4 rounded-xl bg-white border border-gray-100 shadow-sm text-gray-600 font-bold text-lg hover:bg-blue-50 active:scale-[0.98] transition-all";
+                btn.textContent = opt.cn;
+                btn.onclick = () => handleAnswer(opt, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selected, btn) {
+            const isCorrect = selected.id === quizWord.id;
+            const originalWord = wordList.find(w => w.id === quizWord.id);
+            
+            originalWord.attempts++;
+            if(isCorrect) {
+                originalWord.correct++;
+                quizStreak++;
+                showFeedback(true);
+                btn.classList.add('bg-green-100', 'border-green-300', 'text-green-700');
+            } else {
+                quizStreak = 0;
+                showFeedback(false, quizWord.cn);
+                btn.classList.add('bg-rose-100', 'border-rose-300', 'text-rose-700');
+                // Highlight correct
+                Array.from(document.getElementById('quiz-options').children).forEach(b => {
+                    if(b.textContent === quizWord.cn) b.classList.add('bg-green-100', 'border-green-300', 'text-green-700');
+                });
+            }
+            
+            document.getElementById('quiz-streak').textContent = `🔥 ${quizStreak}`;
+            saveData();
+            
+            setTimeout(generateQuiz, 1500);
+        }
+
+        function showFeedback(isCorrect, ans = "") {
+            const toast = document.getElementById('feedback-toast');
+            const icon = document.getElementById('feedback-icon');
+            const text = document.getElementById('feedback-text');
+            
+            if(isCorrect) {
+                icon.textContent = "🎉";
+                text.textContent = "正解！";
+                toast.firstElementChild.className = "bg-teal-600 text-white px-8 py-6 rounded-3xl shadow-2xl text-center transform scale-110";
+            } else {
+                icon.textContent = "💦";
+                text.textContent = `答案是：${ans}`;
+                toast.firstElementChild.className = "bg-rose-500 text-white px-8 py-6 rounded-3xl shadow-2xl text-center";
+            }
+
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 1200);
+        }
+
+        // --- Stats Logic ---
+        function updateStatsUI() {
+            let m = 0, a = 0, w = 0;
+            const container = document.getElementById('stats-list');
+            container.innerHTML = '';
+
+            // Sort by proficiency (weak first)
+            const sorted = [...filteredList].sort((a, b) => {
+                const scoreA = a.attempts ? (a.correct / a.attempts) : 2;
+                const scoreB = b.attempts ? (b.correct / b.attempts) : 2;
+                return scoreA - scoreB;
+            });
+
+            sorted.forEach(word => {
+                const s = getStatus(word);
+                if(s.label === '精熟') m++;
+                else if(s.label === '普通') a++;
+                else w++;
+
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center p-3 hover:bg-gray-50 rounded-xl transition";
+                div.innerHTML = `
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <div class="w-2 h-8 rounded-full ${s.bg}"></div>
+                        <div class="flex flex-col min-w-0">
+                            <div class="font-bold text-gray-700 truncate text-sm">${word.jp}</div>
+                            <div class="text-xs text-gray-400 truncate">${word.cn}</div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-[10px] px-2 py-0.5 rounded ${s.bg} ${s.text} font-bold block mb-0.5">${s.label}</span>
+                        <span class="text-[10px] text-gray-300 font-mono">${word.correct}/${word.attempts}</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('stat-master').textContent = m;
+            document.getElementById('stat-avg').textContent = a;
+            document.getElementById('stat-weak').textContent = w;
+        }
+
+        // Init
+        init();
+        updateFlashcard();
+
+    </script>
+</body>
+</html>
